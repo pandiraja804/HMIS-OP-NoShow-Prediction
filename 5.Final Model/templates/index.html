@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HMIS OP No-Show Prediction</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fb;
+            color: #263445;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            background: #174b83;
+            color: white;
+            padding: 30px;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .header h1 {
+            font-size: 25px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #dce9f7;
+            font-size: 14px;
+        }
+
+        .content {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        }
+
+        .section-title {
+            font-size: 19px;
+            margin-bottom: 22px;
+            color: #174b83;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #d5dce5;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            border-color: #2878c7;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 28px;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #1765aa;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #104d85;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 22px;
+            border-radius: 9px;
+            border: 1px solid #dce4ed;
+            background: #f8fafc;
+        }
+
+        .result h2 {
+            margin-bottom: 15px;
+        }
+
+        .show {
+            color: #16834c;
+        }
+
+        .no-show {
+            color: #d13b3b;
+        }
+
+        .probability {
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .progress {
+            height: 12px;
+            background: #e3e8ef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #2878c7;
+            border-radius: 10px;
+        }
+
+        .error {
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 7px;
+            color: #b42318;
+            background: #fee4e2;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #8793a1;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>HMIS OP Patient No-Show Prediction</h1>
+        <p>Machine Learning Based Patient Attendance Prediction System</p>
+    </div>
+
+    <div class="content">
+
+        <h2 class="section-title">Patient Information</h2>
+
+        <form method="POST">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Patient Age</label>
+                    <input type="number" name="age"
+                           min="0" max="120" required
+                           placeholder="Enter age">
+                </div>
+
+                <div class="form-group">
+                    <label>Waiting Days</label>
+                    <input type="number" name="waiting_days"
+                           min="0" required
+                           placeholder="Enter waiting days">
+                </div>
+
+                <div class="form-group">
+                    <label>Scheduled Hour (0-23)</label>
+                    <input type="number" name="scheduled_hour"
+                           min="0" max="23" required
+                           placeholder="Example: 10">
+                </div>
+
+                <div class="form-group">
+                    <label>Appointment Weekday (0-6)</label>
+                    <input type="number" name="appointment_weekday"
+                           min="0" max="6" required
+                           placeholder="Enter weekday value">
+                </div>
+
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select name="gender" required>
+                        <option value="0">Female</option>
+                        <option value="1">Male</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>SMS Received</label>
+                    <select name="sms_received" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Hypertension</label>
+                    <select name="hypertension" required>
+                        <option value="0">No</option>
+                        <option value="1">Yes</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Predict Patient Attendance
+            </button>
+
+        </form>
+
+        {% if error %}
+            <div class="error">
+                <strong>Validation Error:</strong> {{ error }}
+            </div>
+        {% endif %}
+
+        {% if prediction is not none %}
+
+            <div class="result">
+
+                <h2>Prediction Result</h2>
+
+                {% if prediction == "No-Show" %}
+                    <h2 class="no-show">
+                        Patient Likely to be No-Show
+                    </h2>
+                {% else %}
+                    <h2 class="show">
+                        Patient Likely to Show
+                    </h2>
+                {% endif %}
+
+                <p class="probability">
+                    No-Show Probability: {{ probability }}%
+                </p>
+
+                <div class="progress">
+                    <div class="progress-bar"
+                         style="width: {{ probability }}%;">
+                    </div>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="footer">
+        HMIS OP No-Show Prediction & Analytics System
+    </div>
+
+</div>
+
+</body>
+</html>
