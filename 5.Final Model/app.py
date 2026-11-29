@@ -1,22 +1,37 @@
 
 from flask import Flask, render_template, request
 import pickle
-import os
 import pandas as pd
+from huggingface_hub import hf_hub_download
 
 app = Flask(__name__)
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# ==========================================
+# Hugging Face Model Configuration
+# ==========================================
 
-# Load trained ML model
-model_path = os.path.join(BASE_DIR, "models", "no_show_model.pkl")
+REPO_ID = "Rajapandi7/hmis-op-noshow-model"
+
+# Download trained ML model
+model_path = hf_hub_download(
+    repo_id=REPO_ID,
+    filename="models/no_show_model.pkl"
+)
+
+# Download model configuration
+config_path = hf_hub_download(
+    repo_id=REPO_ID,
+    filename="models/model_config.pkl"
+)
+
+# ==========================================
+# Load Trained ML Model
+# ==========================================
 
 with open(model_path, "rb") as file:
     model = pickle.load(file)
 
 # Load model configuration
-config_path = os.path.join(BASE_DIR, "models", "model_config.pkl")
-
 with open(config_path, "rb") as file:
     model_config = pickle.load(file)
 
@@ -27,6 +42,10 @@ print("Model loaded successfully!")
 print("Selected Features:", selected_features)
 print("Threshold:", threshold)
 
+
+# ==========================================
+# Flask Home Route
+# ==========================================
 
 @app.route("/", methods=["GET", "POST"])
 def home():
@@ -47,7 +66,10 @@ def home():
             sms_received = int(request.form.get("sms_received", ""))
             hypertension = int(request.form.get("hypertension", ""))
 
-            # Input validation
+            # ==================================
+            # Input Validation
+            # ==================================
+
             if not 0 <= age <= 120:
                 raise ValueError("Age must be between 0 and 120.")
 
@@ -69,7 +91,10 @@ def home():
             if hypertension not in [0, 1]:
                 raise ValueError("Invalid hypertension value.")
 
-            # Prepare patient data
+            # ==================================
+            # Prepare Patient Data
+            # ==================================
+
             patient_data = pd.DataFrame([{
                 "Age": age,
                 "WaitingDays": waiting_days,
@@ -83,10 +108,14 @@ def home():
             # Select trained model features
             patient_data = patient_data[selected_features]
 
-            # Predict No-Show probability
+            # ==================================
+            # ML Prediction
+            # ==================================
+
             probabilities = model.predict_proba(patient_data)[0]
 
             class_index = list(model.classes_).index(1)
+
             probability = probabilities[class_index]
 
             # Apply configured threshold
@@ -111,6 +140,10 @@ def home():
         error=error
     )
 
+
+# ==========================================
+# Application Entry Point
+# ==========================================
 
 if __name__ == "__main__":
     app.run(debug=True)
